@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitácora Doctoral · ESPOL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0f14;--bg2:#13161d;--bg3:#1a1e28;
+    --accent:#c8a96e;--accent2:#7eb8c9;
+    --text:#e8e4d9;--muted:#7a7a8a;--border:#2a2e3a;
+    --green:#6db88a;--red:#c96e6e;--purple:#9b7ec9;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Crimson Pro',Georgia,serif;min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.5}
+
+  /* HEADER */
+  header{position:relative;border-bottom:1px solid var(--border);padding:44px 56px 36px;background:linear-gradient(135deg,var(--bg2),var(--bg));z-index:1}
+  .h-meta{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
+  header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3.5vw,3rem);font-weight:700;line-height:1.1}
+  header h1 em{font-style:italic;color:var(--accent)}
+  .h-sub{margin-top:10px;font-size:1rem;color:var(--muted);font-weight:300}
+  .h-deco{position:absolute;right:56px;top:50%;transform:translateY(-50%);font-family:'Playfair Display',serif;font-size:6rem;color:var(--border);font-style:italic;user-select:none;line-height:1}
+  .refresh-btn{position:absolute;top:20px;right:56px;display:flex;align-items:center;gap:6px;padding:7px 14px;background:rgba(200,169,110,.08);border:1px solid rgba(200,169,110,.25);border-radius:6px;color:var(--accent);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+  .refresh-btn:hover{background:rgba(200,169,110,.15);border-color:var(--accent)}
+  .spin{display:inline-block;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* STATS */
+  .stats{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);position:relative;z-index:1}
+  .stat{flex:1;padding:16px 28px;border-right:1px solid var(--border)}
+  .stat:last-child{border-right:none}
+  .sv{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--accent);line-height:1}
+  .sl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+
+  /* LAYOUT */
+  .main{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 185px);position:relative;z-index:1}
+  .sidebar{border-right:1px solid var(--border);background:var(--bg2);position:sticky;top:0;height:calc(100vh - 185px);overflow-y:auto}
+  .sb-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;padding:18px 22px 12px;border-bottom:1px solid var(--border)}
+  .witem{padding:13px 18px;cursor:pointer;border-left:3px solid transparent;border-bottom:1px solid rgba(42,46,58,.4);transition:all .2s}
+  .witem:hover{background:var(--bg3);border-left-color:var(--accent2)}
+  .witem.active{background:var(--bg3);border-left-color:var(--accent)}
+  .wdate{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px}
+  .wname{font-size:.87rem;color:var(--text);margin-top:3px;line-height:1.3}
+  .witem.active .wname{color:var(--accent)}
+
+  /* CONTENT */
+  .content{padding:44px 52px;max-width:900px}
+
+  /* SKELETON */
+  .skel{background:linear-gradient(90deg,var(--bg3) 25%,var(--border) 50%,var(--bg3) 75%);background-size:200%;animation:shim 1.4s infinite;border-radius:4px}
+  @keyframes shim{to{background-position:-200% 0}}
+
+  /* STATE BOXES */
+  .state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 32px;text-align:center;gap:14px}
+  .state-icon{font-size:2.4rem}
+  .state-title{font-family:'Playfair Display',serif;font-size:1.4rem}
+  .state-desc{font-size:.98rem;color:var(--muted);max-width:440px;line-height:1.75}
+  .state-desc a{color:var(--accent2);text-decoration:none}
+  .state-desc a:hover{text-decoration:underline}
+  .state-desc strong{color:var(--accent)}
+
+  /* WEEK VIEW */
+  .wk-header{margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+  .wk-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--accent2);text-transform:uppercase;margin-bottom:8px}
+  .wk-title{font-family:'Playfair Display',serif;font-size:1.85rem;font-weight:700;line-height:1.2}
+  .wk-date{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px}
+
+  .folder-link{display:inline-flex;align-items:center;gap:7px;margin-bottom:28px;padding:8px 16px;border:1px solid var(--border);border-radius:6px;text-decoration:none;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--accent2);transition:all .2s}
+  .folder-link:hover{background:rgba(126,184,201,.08);border-color:var(--accent2)}
+
+  /* CATEGORIES */
+  .cat{margin-bottom:28px}
+  .cat-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  .cat-name{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+  .cat-count{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-left:auto}
+
+  /* FILE CARDS */
+  .flist{display:flex;flex-direction:column;gap:5px}
+  .fcard{display:flex;align-items:center;gap:11px;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;text-decoration:none;transition:all .18s;position:relative}
+  .fcard:hover{background:#1f2330;border-color:#3a3e4a;transform:translateX(3px)}
+  .fcard:hover .farrow{transform:translateX(4px);color:var(--accent)}
+  .badge{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;padding:2px 6px;border-radius:4px;text-transform:uppercase;flex-shrink:0;min-width:44px;text-align:center}
+  .fname{flex:1;font-size:.9rem;color:var(--text);line-height:1.3;word-break:break-word}
+  .fsize{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);flex-shrink:0}
+  .farrow{color:var(--muted);font-size:11px;flex-shrink:0;transition:all .18s}
+  .divider{height:1px;background:linear-gradient(to right,var(--border),transparent);margin:18px 0}
+
+  @media(max-width:768px){
+    header{padding:28px 20px}.h-deco{display:none}.refresh-btn{top:12px;right:16px}
+    .stats{flex-wrap:wrap}.stat{min-width:50%}
+    .main{grid-template-columns:1fr}.sidebar{position:static;height:auto}
+    .content{padding:24px 18px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="refresh-btn" id="refreshBtn" onclick="loadAll()">
+    <span id="refreshIcon">↻</span>&nbsp;Actualizar
+  </button>
+  <div class="h-meta">Doctorado en Ingeniería Eléctrica · ESPOL · 2026</div>
+  <h1>Bitácora de<br><em>Investigación</em></h1>
+  <p class="h-sub">Sincronizado con Google Drive — se actualiza automáticamente</p>
+  <div class="h-deco">∂</div>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="sv" id="s-weeks">—</div><div class="sl">Semanas</div></div>
+  <div class="stat"><div class="sv" id="s-items">—</div><div class="sl">Elementos esta semana</div></div>
+  <div class="stat"><div class="sv" id="s-types">—</div><div class="sl">Tipos de archivo</div></div>
+  <div class="stat"><div class="sv">ESPOL</div><div class="sl">Institución</div></div>
+</div>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="sb-title">Semanas · Drive</div>
+    <div id="weekNav">
+      <div style="padding:13px 18px;border-bottom:1px solid rgba(42,46,58,.4)">
+        <div class="skel" style="height:9px;width:70px;margin-bottom:6px"></div>
+        <div class="skel" style="height:13px;width:150px"></div>
+      </div>
+      <div style="padding:13px 18px;border-bottom:1px solid rgba(42,46,58,.4)">
+        <div class="skel" style="height:9px;width:70px;margin-bottom:6px"></div>
+        <div class="skel" style="height:13px;width:130px"></div>
+      </div>
+      <div style="padding:13px 18px">
+        <div class="skel" style="height:9px;width:70px;margin-bottom:6px"></div>
+        <div class="skel" style="height:13px;width:140px"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="mainContent">
+    <div class="state">
+      <div class="state-icon">⏳</div>
+      <div class="state-title">Cargando tu Drive…</div>
+      <div class="state-desc">Conectando con Google Drive y leyendo la estructura de carpetas.</div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const ROOT   = '1DDq93MNLC8fG2J2XAAV7SQwYzqsaBwwp';
+const APIKEY = 'AIzaSyA2gtYCjI480it0lplbOdnnKYn3QsniD04';
+const BASE   = 'https://www.googleapis.com/drive/v3/files';
+// ────────────────────────────────────────────────────────────────────────────
+
+let weeks = [];
+const MONTHS = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function parseFolder(name) {
+  const m = name.match(/^(\d{4})\.(\d{2})\.(\d{2})[.\s–\-]*(.*)/);
+  if (m) return {
+    dateLabel: `${m[3]} ${MONTHS[+m[2]]||m[2]} ${m[1]}`,
+    rawDate:   `${m[1]}.${m[2]}.${m[3]}`,
+    title:     m[4].trim() || name
+  };
+  return { dateLabel:'', rawDate:'', title: name };
+}
+
+function formatSize(b) {
+  if (!b) return '—';
+  b = +b;
+  if (b>1e9) return (b/1e9).toFixed(1)+' GB';
+  if (b>1e6) return (b/1e6).toFixed(1)+' MB';
+  if (b>1e3) return Math.round(b/1e3)+' KB';
+  return b+' B';
+}
+
+function fileInfo(f) {
+  const mime = f.mimeType||'';
+  const ext  = (f.name||'').split('.').pop().toLowerCase();
+  if (mime.includes('folder'))       return {badge:'Carpeta', c:'#c8a96e',bg:'rgba(200,169,110,.13)',bl:'#c8a96e'};
+  if (mime.includes('document'))     return {badge:'DOC',     c:'#7eb8c9',bg:'rgba(126,184,201,.15)',bl:'#7eb8c9'};
+  if (mime.includes('spreadsheet'))  return {badge:'SHEET',   c:'#6db88a',bg:'rgba(109,184,138,.15)',bl:'#6db88a'};
+  if (mime.includes('presentation')) return {badge:'SLIDE',   c:'#e89060',bg:'rgba(201,130,110,.15)',bl:'#c98060'};
+  const M = {
+    pdf: {badge:'PDF',  c:'#e8908a',bg:'rgba(201,110,110,.18)',bl:'#c96e6e'},
+    pptx:{badge:'PPTX', c:'#e89060',bg:'rgba(201,130,110,.15)',bl:'#c98060'},
+    ppt: {badge:'PPT',  c:'#e89060',bg:'rgba(201,130,110,.15)',bl:'#c98060'},
+    mp4: {badge:'MP4',  c:'#c96e6e',bg:'rgba(201,110,110,.18)',bl:'#c96e6e'},
+    m4a: {badge:'M4A',  c:'#6db88a',bg:'rgba(109,184,138,.15)',bl:'#6db88a'},
+    mp3: {badge:'MP3',  c:'#6db88a',bg:'rgba(109,184,138,.15)',bl:'#6db88a'},
+    png: {badge:'PNG',  c:'#b09ada',bg:'rgba(150,126,201,.15)',bl:'#9b7ec9'},
+    jpg: {badge:'JPG',  c:'#b09ada',bg:'rgba(150,126,201,.15)',bl:'#9b7ec9'},
+    jpeg:{badge:'JPG',  c:'#b09ada',bg:'rgba(150,126,201,.15)',bl:'#9b7ec9'},
+    gif: {badge:'GIF',  c:'#b09ada',bg:'rgba(150,126,201,.15)',bl:'#9b7ec9'},
+    webp:{badge:'WEBP', c:'#b09ada',bg:'rgba(150,126,201,.15)',bl:'#9b7ec9'},
+    conf:{badge:'CONF', c:'#8ab8a0',bg:'rgba(109,184,138,.10)',bl:'#6db88a'},
+    txt: {badge:'TXT',  c:'#7a7a8a',bg:'rgba(122,122,138,.12)',bl:'#7a7a8a'},
+    docx:{badge:'DOCX', c:'#7eb8c9',bg:'rgba(126,184,201,.15)',bl:'#7eb8c9'},
+    xlsx:{badge:'XLSX', c:'#6db88a',bg:'rgba(109,184,138,.15)',bl:'#6db88a'},
+    csv: {badge:'CSV',  c:'#6db88a',bg:'rgba(109,184,138,.12)',bl:'#6db88a'},
+  };
+  return M[ext] || {badge:(ext.toUpperCase()||'FILE'),c:'#7a7a8a',bg:'rgba(122,122,138,.12)',bl:'#7a7a8a'};
+}
+
+function fileUrl(f) {
+  const mime = f.mimeType||'';
+  if (mime.includes('folder'))      return `https://drive.google.com/drive/folders/${f.id}`;
+  if (mime.includes('document'))    return `https://docs.google.com/document/d/${f.id}/edit`;
+  if (mime.includes('spreadsheet')) return `https://docs.google.com/spreadsheets/d/${f.id}/edit`;
+  if (mime.includes('presentation'))return `https://docs.google.com/presentation/d/${f.id}/edit`;
+  return `https://drive.google.com/file/d/${f.id}/view`;
+}
+
+function catOf(f) {
+  const ext  = (f.name||'').split('.').pop().toLowerCase();
+  const mime = f.mimeType||'';
+  if (['mp4','m4a','mp3','webm','avi','mov'].includes(ext)||mime.includes('video')||mime.includes('audio'))
+    return '🎥 Reunión y Multimedia';
+  if (ext==='pdf') return '📄 Papers y PDFs';
+  if (['pptx','ppt'].includes(ext)||mime.includes('presentation')) return '📊 Presentaciones';
+  if (['png','jpg','jpeg','gif','webp','svg'].includes(ext)||mime.includes('image')) return '🖼️ Imágenes';
+  if (mime.includes('document')||['doc','docx','txt'].includes(ext)) return '📝 Documentos';
+  if (mime.includes('spreadsheet')||['xlsx','csv','xls'].includes(ext)) return '📋 Hojas de cálculo';
+  if (['conf','json','xml','yaml','ini'].includes(ext)) return '⚙️ Configuración';
+  return '📎 Otros';
+}
+
+const CAT_ORDER = ['🎥 Reunión y Multimedia','📄 Papers y PDFs','📊 Presentaciones','🖼️ Imágenes','📝 Documentos','📋 Hojas de cálculo','⚙️ Configuración','📎 Otros'];
+
+// ── API ───────────────────────────────────────────────────────────────────────
+async function listFolder(folderId) {
+  let allFiles = [];
+  let pageToken = '';
+  do {
+    const q     = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+    const flds  = encodeURIComponent('nextPageToken,files(id,name,mimeType,size,modifiedTime)');
+    let url = `${BASE}?q=${q}&fields=${flds}&orderBy=name&pageSize=100&key=${APIKEY}`;
+    if (pageToken) url += `&pageToken=${encodeURIComponent(pageToken)}`;
+    const res  = await fetch(url);
+    if (!res.ok) {
+      const err = await res.json().catch(()=>({}));
+      throw new Error(err?.error?.message || `Error HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    allFiles = allFiles.concat(data.files || []);
+    pageToken = data.nextPageToken || '';
+  } while (pageToken);
+  return allFiles;
+}
+
+// ── UI ────────────────────────────────────────────────────────────────────────
+function spin(on) {
+  const el = document.getElementById('refreshIcon');
+  on ? el.classList.add('spin') : el.classList.remove('spin');
+}
+
+async function loadAll() {
+  spin(true);
+  document.getElementById('mainContent').innerHTML = `
+    <div class="state"><div class="state-icon">⏳</div>
+    <div class="state-title">Leyendo tu Drive…</div>
+    <div class="state-desc">Conectando con la API de Google Drive.</div></div>`;
+
+  try {
+    const all = await listFolder(ROOT);
+    weeks = all
+      .filter(f => f.mimeType && f.mimeType.includes('folder'))
+      .sort((a,b) => b.name.localeCompare(a.name));
+
+    document.getElementById('s-weeks').textContent = weeks.length;
+    buildSidebar();
+
+    if (weeks.length) {
+      await loadWeek(weeks[0], 0);
+    } else {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="state"><div class="state-icon">📭</div>
+        <div class="state-title">Sin carpetas de semanas</div>
+        <div class="state-desc">No se encontraron subcarpetas en tu Drive.</div></div>`;
+    }
+  } catch(e) {
+    console.error(e);
+    document.getElementById('mainContent').innerHTML = `
+      <div class="state"><div class="state-icon">⚠️</div>
+      <div class="state-title">No se pudo conectar</div>
+      <div class="state-desc">
+        <strong>${e.message}</strong><br><br>
+        Asegúrate de que las carpetas estén compartidas como<br>
+        <strong>cualquier persona con el enlace puede ver</strong>.<br><br>
+        <a href="https://drive.google.com/drive/folders/${ROOT}" target="_blank">Abrir carpeta raíz en Drive →</a>
+      </div></div>`;
+    document.getElementById('weekNav').innerHTML = '';
+  } finally { spin(false); }
+}
+
+function buildSidebar() {
+  document.getElementById('weekNav').innerHTML = weeks.map((w, i) => {
+    const p = parseFolder(w.name);
+    return `<div class="witem ${i===0?'active':''}" id="nav-${i}" onclick="selectWeek(${i})">
+      <div class="wdate">${p.rawDate || p.dateLabel}</div>
+      <div class="wname">${p.title}</div>
+    </div>`;
+  }).join('');
+}
+
+async function selectWeek(idx) {
+  document.querySelectorAll('.witem').forEach(n => n.classList.remove('active'));
+  document.getElementById(`nav-${idx}`).classList.add('active');
+  await loadWeek(weeks[idx], idx);
+}
+
+async function loadWeek(folder, idx) {
+  const p = parseFolder(folder.name);
+  document.getElementById('mainContent').innerHTML = `
+    <div class="state"><div class="state-icon">📂</div>
+    <div class="state-title">Cargando ${p.title}…</div></div>`;
+  try {
+    const items = await listFolder(folder.id);
+    renderWeek(folder, p, items, idx);
+  } catch(e) {
+    document.getElementById('mainContent').innerHTML = `
+      <div class="state"><div class="state-icon">⚠️</div>
+      <div class="state-title">Error al cargar semana</div>
+      <div class="state-desc">${e.message}</div></div>`;
+  }
+}
+
+function renderWeek(folder, p, items, weekIdx) {
+  const folders = items.filter(f => f.mimeType && f.mimeType.includes('folder'));
+  const files   = items.filter(f => !f.mimeType || !f.mimeType.includes('folder'));
+
+  document.getElementById('s-items').textContent = items.length;
+  const types = new Set(files.map(f => (f.name||'').split('.').pop().toLowerCase()).filter(Boolean));
+  document.getElementById('s-types').textContent = types.size || '—';
+
+  const modDate = folder.modifiedTime
+    ? new Date(folder.modifiedTime).toLocaleDateString('es-EC',{day:'2-digit',month:'long',year:'numeric'})
+    : '—';
+
+  let html = `
+    <div class="wk-header">
+      <div class="wk-tag">Semana ${weeks.length - weekIdx} · ${p.dateLabel || p.rawDate}</div>
+      <h2 class="wk-title">${p.title}</h2>
+      <div class="wk-date">Última modificación: ${modDate}</div>
+    </div>
+    <a class="folder-link" href="https://drive.google.com/drive/folders/${folder.id}" target="_blank">
+      📂 Abrir carpeta completa en Drive →
+    </a>`;
+
+  // ── SUBCARPETAS ────────────────────────────────────────────────────────────
+  if (folders.length) {
+    html += buildSection('📁 Subcarpetas', folders.length, folders.map(f => {
+      const info = fileInfo(f);
+      return fileCard(f, info, 'Carpeta', '📁 Carpeta');
+    }).join(''));
+    if (files.length) html += `<div class="divider"></div>`;
+  }
+
+  // ── ARCHIVOS por categoría ─────────────────────────────────────────────────
+  if (files.length) {
+    const groups = {};
+    files.forEach(f => { const c = catOf(f); (groups[c] = groups[c]||[]).push(f); });
+    const sorted = Object.entries(groups).sort(([a],[b]) => {
+      const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+      return (ia===-1?99:ia) - (ib===-1?99:ib);
+    });
+    sorted.forEach(([cat, catFiles]) => {
+      html += buildSection(cat, catFiles.length, catFiles.map(f => {
+        const info = fileInfo(f);
+        return fileCard(f, info, info.badge, null);
+      }).join(''));
+    });
+  }
+
+  if (!items.length) {
+    html += `<div style="padding:40px;text-align:center;color:var(--muted);font-style:italic;border:1px dashed var(--border);border-radius:10px">
+      Esta carpeta aún no tiene archivos.</div>`;
+  }
+
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function buildSection(title, count, cardsHtml) {
+  return `<div class="cat">
+    <div class="cat-hdr">
+      <div class="cat-name">${title}</div>
+      <div class="cat-count">${count} elemento${count!==1?'s':''}</div>
+    </div>
+    <div class="flist">${cardsHtml}</div>
+  </div>`;
+}
+
+function fileCard(f, info, badgeText, overrideBadge) {
+  const url  = fileUrl(f);
+  const badge = overrideBadge || badgeText;
+  return `<a class="fcard" href="${url}" target="_blank" style="border-left:3px solid ${info.bl}">
+    <span class="badge" style="background:${info.bg};color:${info.c}">${badge}</span>
+    <span class="fname">${f.name}</span>
+    <span class="fsize">${formatSize(f.size)}</span>
+    <span class="farrow">→</span>
+  </a>`;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadAll();
+</script>
+</body>
+</html>
