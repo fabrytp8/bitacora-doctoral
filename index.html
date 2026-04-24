@@ -147,8 +147,7 @@
 <script>
 // ── CONFIG ──────────────────────────────────────────────────────────────────
 const ROOT   = '1DDq93MNLC8fG2J2XAAV7SQwYzqsaBwwp';
-const APIKEY = 'AIzaSyAaeYlzzsIFdJUwbOgbDxsu3eSDc3XhfAo';
-const BASE   = 'https://www.googleapis.com/drive/v3/files';
+const SCRIPT = 'https://script.google.com/macros/s/AKfycbxCdHllG7TE7u4dQ-WdLF6kG4_NW-oDvMujo0P3fCxky2-u1EYAun2xvXf5Noz4n82c/exec';
 // ────────────────────────────────────────────────────────────────────────────
 
 let weeks = [];
@@ -227,25 +226,21 @@ function catOf(f) {
 
 const CAT_ORDER = ['🎥 Reunión y Multimedia','📄 Papers y PDFs','📊 Presentaciones','🖼️ Imágenes','📝 Documentos','📋 Hojas de cálculo','⚙️ Configuración','📎 Otros'];
 
-// ── API ───────────────────────────────────────────────────────────────────────
+// ── API via Google Apps Script ───────────────────────────────────────────────
 async function listFolder(folderId) {
-  let allFiles = [];
-  let pageToken = '';
-  do {
-    const q     = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
-    const flds  = encodeURIComponent('nextPageToken,files(id,name,mimeType,size,modifiedTime)');
-    let url = `${BASE}?q=${q}&fields=${flds}&orderBy=name&pageSize=100&key=${APIKEY}`;
-    if (pageToken) url += `&pageToken=${encodeURIComponent(pageToken)}`;
-    const res  = await fetch(url);
-    if (!res.ok) {
-      const err = await res.json().catch(()=>({}));
-      throw new Error(err?.error?.message || `Error HTTP ${res.status}`);
-    }
-    const data = await res.json();
-    allFiles = allFiles.concat(data.files || []);
-    pageToken = data.nextPageToken || '';
-  } while (pageToken);
-  return allFiles;
+  const url = `${SCRIPT}?id=${folderId}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  // Sort: folders first, then by name
+  return (data.files || []).sort((a,b) => {
+    const aF = a.mimeType && a.mimeType.includes('folder');
+    const bF = b.mimeType && b.mimeType.includes('folder');
+    if (aF && !bF) return -1;
+    if (!aF && bF) return 1;
+    return (a.name||'').localeCompare(b.name||'');
+  });
 }
 
 // ── UI ────────────────────────────────────────────────────────────────────────
